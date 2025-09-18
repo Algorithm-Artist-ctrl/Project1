@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Timetable Optimization System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-calendar-alt"></i>
+            <h1>Timetable Optimizer</h1>
+        </div>
+        <nav class="nav-links">
+            <button class="nav-btn active" data-section="dashboard">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </button>
+            <button class="nav-btn" data-section="parameters">
+                <i class="fas fa-cogs"></i> Parameters
+            </button>
+            <button class="nav-btn" data-section="generate">
+                <i class="fas fa-magic"></i> Generate
+            </button>
+            <button class="nav-btn" data-section="view">
+                <i class="fas fa-table"></i> View Schedule
+            </button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="section-header">
+                <h2><i class="fas fa-tachometer-alt"></i> System Overview</h2>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-door-open"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-classrooms">0</h3>
+                        <p>Classrooms</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-batches">0</h3>
+                        <p>Student Batches</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-subjects">0</h3>
+                        <p>Subjects</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-faculty">0</h3>
+                        <p>Faculty Members</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="showSection('parameters')">
+                        <i class="fas fa-plus"></i> Add Parameters
+                    </button>
+                    <button class="action-btn" onclick="showSection('generate')">
+                        <i class="fas fa-magic"></i> Generate Timetable
+                    </button>
+                    <button class="action-btn" onclick="exportData()">
+                        <i class="fas fa-download"></i> Export Data
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Parameters Section -->
+        <section id="parameters" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-cogs"></i> System Parameters</h2>
+            </div>
+
+            <div class="parameter-tabs">
+                <button class="tab-btn active" data-tab="basic">Basic Info</button>
+                <button class="tab-btn" data-tab="classrooms">Classrooms</button>
+                <button class="tab-btn" data-tab="subjects">Subjects</button>
+                <button class="tab-btn" data-tab="faculty">Faculty</button>
+                <button class="tab-btn" data-tab="constraints">Constraints</button>
+            </div>
+
+            <!-- Basic Information Tab -->
+            <div id="basic" class="tab-content active">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="semester">Semester</label>
+                        <select id="semester">
+                            <option value="">Select Semester</option>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3">Semester 3</option>
+                            <option value="4">Semester 4</option>
+                            <option value="5">Semester 5</option>
+                            <option value="6">Semester 6</option>
+                            <option value="7">Semester 7</option>
+                            <option value="8">Semester 8</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="max-classes-per-day">Maximum Classes Per Day</label>
+                        <input type="number" id="max-classes-per-day" min="1" max="10" value="6">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="working-days">Working Days</label>
+                        <select id="working-days" multiple>
+                            <option value="monday" selected>Monday</option>
+                            <option value="tuesday" selected>Tuesday</option>
+                            <option value="wednesday" selected>Wednesday</option>
+                            <option value="thursday" selected>Thursday</option>
+                            <option value="friday" selected>Friday</option>
+                            <option value="saturday">Saturday</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="class-duration">Class Duration (minutes)</label>
+                        <input type="number" id="class-duration" min="30" max="180" step="15" value="60">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Classrooms Tab -->
+            <div id="classrooms" class="tab-content">
+                <div class="crud-header">
+                    <h3>Classroom Management</h3>
+                    <button class="add-btn" onclick="addClassroom()">
+                        <i class="fas fa-plus"></i> Add Classroom
+                    </button>
+                </div>
+                
+                <div class="add-form" id="classroom-form">
+                    <div class="form-row">
+                        <input type="text" id="classroom-name" placeholder="Classroom Name (e.g., Room 101)">
+                        <input type="number" id="classroom-capacity" placeholder="Capacity" min="1">
+                        <select id="classroom-type">
+                            <option value="">Select Type</option>
+                            <option value="lecture">Lecture Hall</option>
+                            <option value="lab">Laboratory</option>
+                            <option value="tutorial">Tutorial Room</option>
+                            <option value="seminar">Seminar Hall</option>
+                        </select>
+                        <button onclick="saveClassroom()">Save</button>
+                        <button onclick="cancelClassroom()">Cancel</button>
+                    </div>
+                </div>
+                
+                <div class="data-table">
+                    <table id="classrooms-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Capacity</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Subjects Tab -->
+            <div id="subjects" class="tab-content">
+                <div class="crud-header">
+                    <h3>Subject Management</h3>
+                    <button class="add-btn" onclick="addSubject()">
+                        <i class="fas fa-plus"></i> Add Subject
+                    </button>
+                </div>
+                
+                <div class="add-form" id="subject-form">
+                    <div class="form-row">
+                        <input type="text" id="subject-name" placeholder="Subject Name">
+                        <input type="text" id="subject-code" placeholder="Subject Code">
+                        <input type="number" id="classes-per-week" placeholder="Classes per Week" min="1">
+                        <select id="subject-type">
+                            <option value="">Select Type</option>
+                            <option value="theory">Theory</option>
+                            <option value="practical">Practical</option>
+                            <option value="tutorial">Tutorial</option>
+                        </select>
+                        <button onclick="saveSubject()">Save</button>
+                        <button onclick="cancelSubject()">Cancel</button>
+                    </div>
+                </div>
+                
+                <div class="data-table">
+                    <table id="subjects-table">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Classes/Week</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Faculty Tab -->
+            <div id="faculty" class="tab-content">
+                <div class="crud-header">
+                    <h3>Faculty Management</h3>
+                    <button class="add-btn" onclick="addFaculty()">
+                        <i class="fas fa-plus"></i> Add Faculty
+                    </button>
+                </div>
+                
+                <div class="add-form" id="faculty-form">
+                    <div class="form-row">
+                        <input type="text" id="faculty-name" placeholder="Faculty Name">
+                        <input type="email" id="faculty-email" placeholder="Email">
+                        <select id="faculty-subjects" multiple>
+                            <!-- Populated dynamically -->
+                        </select>
+                        <input type="number" id="max-hours-per-day" placeholder="Max Hours/Day" min="1" max="8">
+                        <input type="number" id="avg-leaves-per-month" placeholder="Avg Leaves/Month" min="0">
+                        <button onclick="saveFaculty()">Save</button>
+                        <button onclick="cancelFaculty()">Cancel</button>
+                    </div>
+                </div>
+                
+                <div class="data-table">
+                    <table id="faculty-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Subjects</th>
+                                <th>Max Hours/Day</th>
+                                <th>Avg Leaves/Month</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Constraints Tab -->
+            <div id="constraints" class="tab-content">
+                <h3>Fixed Slots & Special Classes</h3>
+                
+                <div class="constraint-section">
+                    <h4>Fixed Time Slots</h4>
+                    <div class="fixed-slots">
+                        <div class="form-group">
+                            <label>Day</label>
+                            <select id="fixed-day">
+                                <option value="monday">Monday</option>
+                                <option value="tuesday">Tuesday</option>
+                                <option value="wednesday">Wednesday</option>
+                                <option value="thursday">Thursday</option>
+                                <option value="friday">Friday</option>
+                                <option value="saturday">Saturday</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Time Slot</label>
+                            <select id="fixed-time">
+                                <option value="09:00-10:00">09:00 - 10:00</option>
+                                <option value="10:00-11:00">10:00 - 11:00</option>
+                                <option value="11:00-12:00">11:00 - 12:00</option>
+                                <option value="12:00-13:00">12:00 - 13:00</option>
+                                <option value="14:00-15:00">14:00 - 15:00</option>
+                                <option value="15:00-16:00">15:00 - 16:00</option>
+                                <option value="16:00-17:00">16:00 - 17:00</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <select id="fixed-subject">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Faculty</label>
+                            <select id="fixed-faculty">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <button onclick="addFixedSlot()">Add Fixed Slot</button>
+                    </div>
+                    
+                    <div id="fixed-slots-list" class="slots-list">
+                        <!-- Fixed slots will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Generate Section -->
+        <section id="generate" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-magic"></i> Generate Optimized Timetable</h2>
+            </div>
+
+            <div class="generation-options">
+                <div class="form-group">
+                    <label for="optimization-level">Optimization Level</label>
+                    <select id="optimization-level">
+                        <option value="basic">Basic (Fast)</option>
+                        <option value="standard" selected>Standard (Balanced)</option>
+                        <option value="advanced">Advanced (Thorough)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="priority">Optimization Priority</label>
+                    <select id="priority">
+                        <option value="faculty_workload">Minimize Faculty Workload</option>
+                        <option value="room_utilization" selected>Maximize Room Utilization</option>
+                        <option value="student_convenience">Student Convenience</option>
+                        <option value="balanced">Balanced Approach</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="generation-controls">
+                <button id="generate-btn" class="generate-btn" onclick="generateTimetable()">
+                    <i class="fas fa-magic"></i>
+                    Generate Timetable
+                </button>
+                
+                <div id="generation-progress" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">Generating optimized timetable...</div>
+                </div>
+            </div>
+
+            <div id="generation-results" class="results-container" style="display: none;">
+                <h3>Generation Results</h3>
+                <div class="result-stats">
+                    <div class="result-stat">
+                        <span class="stat-label">Room Utilization:</span>
+                        <span id="room-utilization" class="stat-value">-</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="stat-label">Faculty Load Balance:</span>
+                        <span id="faculty-balance" class="stat-value">-</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="stat-label">Conflicts Resolved:</span>
+                        <span id="conflicts-resolved" class="stat-value">-</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View Schedule Section -->
+        <section id="view" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-table"></i> Timetable View</h2>
+            </div>
+
+            <div class="view-controls">
+                <div class="view-filters">
+                    <select id="view-type">
+                        <option value="weekly">Weekly View</option>
+                        <option value="faculty">Faculty View</option>
+                        <option value="room">Room View</option>
+                        <option value="batch">Batch View</option>
+                    </select>
+                    
+                    <select id="filter-selection">
+                        <!-- Populated based on view type -->
+                    </select>
+                </div>
+                
+                <div class="view-actions">
+                    <button onclick="printTimetable()">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                    <button onclick="exportTimetable()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+            </div>
+
+            <div id="timetable-display" class="timetable-container">
+                <!-- Timetable will be rendered here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Processing...</div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
